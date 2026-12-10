@@ -313,7 +313,7 @@ for (const [k, q] of Object.entries(QUALITY)) { const o = document.createElement
 for (const [k, q] of Object.entries(DISPLAY_LAG)) { const o = document.createElement('option'); o.value = k; o.textContent = q.label; lagSel.append(o); }
 $('#btn-settings').addEventListener('click', () => {
   $('#set-mirror').checked = settings.mirror; $('#set-sfx').checked = settings.sfx; $('#set-voice').checked = settings.voice;
-  $('#set-voice-note').textContent = !speech.available ? '이 브라우저는 읽어 주기를 못 해요 (글자로 보여 줘요)' : speech.hasEnglish ? '' : '이 기기에 영어 음성이 없을 수 있어요 (설정 → 텍스트 음성 변환)';
+  $('#set-voice-note').textContent = speech.recorded ? speech.credit : !speech.available ? '이 브라우저는 읽어 주기를 못 해요 (글자로 보여 줘요)' : speech.hasEnglish ? '' : '이 기기에 영어 음성이 없을 수 있어요 (설정 → 텍스트 음성 변환)';
   $('#set-debug').checked = settings.debug; qSel.value = settings.quality; lagSel.value = settings.lag;
   $('#set-online').textContent = online.enabled ? '켜짐 ✅' : '꺼짐 (config.js 설정 필요)';
   $('#btn-clear-local').textContent = '지우기'; clearArmed = false;
