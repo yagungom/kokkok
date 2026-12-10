@@ -16,7 +16,9 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fx.css">
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/fx.js"></script>
   <!-- 방문 통계 (Vercel Web Analytics: 쿠키 없음, 같은 도메인에서만 불러옴) -->
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -36,7 +38,7 @@
         <div class="tn-setup">
           <div class="logo tn-logo">
             <h1><span class="l1">콕콕!</span><span class="l2">영어 몸짚기</span></h1>
-            <p class="tagline">"Touch your <b>head</b>!" 들리면 <b>머리를 콕!</b></p>
+            <p class="tagline" data-rotate="&quot;Hands up!&quot; 들리면 *손을 번쩍!*|그림과 소리가 *다르면* 꾹 참아요|*4명*까지 함께 해요">"Touch your <b>head</b>!" 들리면 <b>머리를 콕!</b></p>
           </div>
           <div class="kk-cards">
             <div class="card kk-card">
@@ -128,8 +130,8 @@
       <!-- 결과: 화면 아래 작은 카드 (카메라 모드는 풍선을 톡 쳐도 다시 시작) -->
       <section id="scr-result" class="screen passthrough">
         <div class="card tn-result">
-          <div class="tn-res-title" id="res-title"></div>
-          <div class="tn-res-stats" id="res-stats"></div>
+          <div class="tn-res-title" id="res-title" data-countup></div>
+          <div class="tn-res-stats" id="res-stats" data-countup></div>
           <div class="res-online" id="res-online" aria-live="polite"></div>
           <div class="row">
             <button type="button" class="btn btn-primary" id="btn-retry">한 번 더</button>
