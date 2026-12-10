@@ -1,0 +1,15 @@
+{
+  "name": "콕콕! 영어 몸짚기",
+  "short_name": "콕콕영어",
+  "description": "영어로 Touch your head! 하면 몸을 콕! 가족이 함께 하는 카메라 영어 듣기 게임",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#3ecfb2",
+  "theme_color": "#3ecfb2",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
