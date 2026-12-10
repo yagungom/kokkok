@@ -8,6 +8,7 @@ import { SCREEN, RULES, MODES, PLAYER_COLORS, PERSON_VIEW, MAX_PLAYERS } from '.
 import { PARTS, STAGES, planStage, newWords, drawKid, drawParrot, figureHit, bodySpots, bodyTouching } from './parts.js';
 import { Tracker } from './players.js';
 import { speech } from './speech.js';
+import { ART, loadArt, drawParrotArt } from './art.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -37,6 +38,7 @@ export class Engine {
     this.stageIdx = 0; this.cmdIdx = 0; this.plan = []; this.cmd = null;
     this.debug = false; this.t = 0; this.shake = 0; this.talk = 0; this.sayToken = 0;
     this.bgCache = null;
+    loadArt(() => { this.bgCache = null; });
     this._bindTouch();
     this._last = performance.now();
     this._tick = this._tick.bind(this);
@@ -88,7 +90,7 @@ export class Engine {
   // ───────── 흐름 ─────────
   pause() { if (this.active) { this.paused = true; speech.stop(); } }
   resume() { this.paused = false; this._last = performance.now(); }
-  stop() { this.state = 'idle'; this.paused = false; this.hold = false; this.balloons = []; speech.stop(); this.sayToken++; }
+  stop() { this.state = 'idle'; this.paused = false; this.hold = false; this.balloons = []; speech.stop(); this.sayToken++; this.talk = 0; }
 
   // 시작 화면 뒤: 그림 친구가 이곳저곳 반짝이며 놀기 (소리 없음)
   startDemo() {
@@ -402,10 +404,17 @@ export class Engine {
   }
 
   _drawBg() {
-    const W = this.W, H = this.H, key = `${W}x${H}`;
+    const W = this.W, H = this.H, key = `${W}x${H}:${ART.version}`;
     if (!this.bgCache || this.bgCache.key !== key) {
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const c = cv.getContext('2d');
+      if (ART.bg) { // Codex 그림 배경: 화면을 꽉 채우게 (가운데 기준으로 잘라냄)
+        const img = ART.bg, k = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+        c.drawImage(img, (W - img.naturalWidth * k) / 2, (H - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+        this.bgCache = { key, cv };
+        this.c.drawImage(cv, 0, 0);
+        return;
+      }
       const g = c.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#bfe9ff'); g.addColorStop(0.62, '#e8f7ff'); g.addColorStop(0.62, '#ffe7b8'); g.addColorStop(1, '#f5cf8e');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -429,8 +438,12 @@ export class Engine {
   _drawTop() {
     const c = this.c, L = this.L, st = this.state;
     const playing = st === 'play' && this.cmd;
-    const mood = playing && this.phase === 'reveal' && this.players.some((p) => p.res === 'hit' || p.res === 'resisted') ? 'happy' : 'normal';
-    drawParrot(c, L.parrot.x, L.parrot.y, L.parrot.s, { talk: this.talk, t: this.t, mood: st === 'clear' ? 'happy' : mood });
+    let mood = 'normal';
+    if (playing && this.phase === 'reveal') mood = this.cmd.fake ? 'oops' : this.players.some((p) => p.res === 'hit') ? 'happy' : 'normal';
+    else if (st === 'clear') mood = 'happy';
+    else if (st === 'intro') mood = 'point';
+    else if (st === 'lobby' || st === 'over' || st === 'countdown') mood = 'wave';
+    this._parrot(L.parrot.x, L.parrot.y, L.parrot.s, mood);
     // 말풍선
     const b = L.bubble;
     let line1 = '', line2 = '', col = INK;
@@ -483,6 +496,15 @@ export class Engine {
       if (L.narrow) { this._pillRight(this.W / 2 - 8, L.hudY, stage, '#fffaf2', INK, 22); this._pillLeft(this.W / 2 + 8, L.hudY, `⭐ 팀 ${team.toLocaleString('ko-KR')}점`, '#ffd93d', INK, 22); }
       else { this._pillRight(this.W - 16, L.hudY, stage, '#fffaf2', INK, 24); this._pillRight(this.W - 16, L.hudY + 46, `⭐ 팀 ${team.toLocaleString('ko-KR')}점`, '#ffd93d', INK, 24); }
     }
+  }
+
+  // 앵무새: Codex 그림이 있으면 그 칸(말할 때는 기본·말하기 칸을 번갈아), 없으면 코드 그림
+  _parrot(x, y, s, mood) {
+    let pose = mood;
+    if (this.talk && (mood === 'normal' || mood === 'point')) pose = Math.floor(this.t * 8) % 2 ? 'talk' : mood;
+    const bob = Math.sin(this.t * 3) * s * 0.02;
+    if (drawParrotArt(this.c, x, y + bob, s, pose)) return;
+    drawParrot(this.c, x, y, s, { talk: this.talk, t: this.t, mood: mood === 'happy' || mood === 'wave' ? 'happy' : 'normal' });
   }
 
   // 그림 카드: 그림 친구를 그 부위가 잘 보이게 확대해서
@@ -553,7 +575,8 @@ export class Engine {
 
   _drawDemo() {
     const H = this.H, W = this.W, h = Math.min(H * 0.62, 460);
-    drawParrot(this.c, W * 0.13, H - 130, 150, { talk: (this.demoT % 1.6) < 0.7 ? 1 : 0, t: this.t });
+    this.talk = (this.demoT % 1.6) < 0.7 ? 1 : 0;
+    this._parrot(W * 0.13, H - 130, 150, this.demoPart === 'clap' ? 'happy' : 'normal');
     drawKid(this.c, W * 0.82, H - h - 30, h, { glow: this.demoPart, t: this.t, pose: this.demoPart === 'handsup' ? 'handsup' : this.demoPart === 'clap' ? 'clap' : 'stand', shirt: '#3ecfb2' });
   }
 
