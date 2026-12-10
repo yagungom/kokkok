@@ -1,0 +1,248 @@
+{
+ "repo": "kokkok",
+ "title": "콕콕! 영어 몸짚기",
+ "count": 30,
+ "chars": 230,
+ "lines": [
+  {
+   "id": "en-ff426da5",
+   "file": "assets/voice/en-ff426da5.mp3",
+   "lang": "en",
+   "text": "Touch your head!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-84d2c3ac",
+   "file": "assets/voice/en-84d2c3ac.mp3",
+   "lang": "en",
+   "text": "head",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-cbbb8b8d",
+   "file": "assets/voice/ko-cbbb8b8d.mp3",
+   "lang": "ko",
+   "text": "머리",
+   "group": "뜻",
+   "style": "teacher"
+  },
+  {
+   "id": "en-0da2f9dc",
+   "file": "assets/voice/en-0da2f9dc.mp3",
+   "lang": "en",
+   "text": "Touch your shoulders!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-227d09df",
+   "file": "assets/voice/en-227d09df.mp3",
+   "lang": "en",
+   "text": "shoulders",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-2231742d",
+   "file": "assets/voice/ko-2231742d.mp3",
+   "lang": "ko",
+   "text": "어깨",
+   "group": "뜻",
+   "style": "teacher"
+  },
+  {
+   "id": "en-3c90dd7b",
+   "file": "assets/voice/en-3c90dd7b.mp3",
+   "lang": "en",
+   "text": "Touch your tummy!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-9742fa12",
+   "file": "assets/voice/en-9742fa12.mp3",
+   "lang": "en",
+   "text": "tummy",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-6e93ca8b",
+   "file": "assets/voice/ko-6e93ca8b.mp3",
+   "lang": "ko",
+   "text": "배",
+   "group": "뜻",
+   "style": "teacher"
+  },
+  {
+   "id": "en-f10db0c3",
+   "file": "assets/voice/en-f10db0c3.mp3",
+   "lang": "en",
+   "text": "Touch your knees!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-63f95306",
+   "file": "assets/voice/en-63f95306.mp3",
+   "lang": "en",
+   "text": "knees",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-aa42e41b",
+   "file": "assets/voice/ko-aa42e41b.mp3",
+   "lang": "ko",
+   "text": "무릎",
+   "group": "뜻",
+   "style": "teacher"
+  },
+  {
+   "id": "en-5955a6e8",
+   "file": "assets/voice/en-5955a6e8.mp3",
+   "lang": "en",
+   "text": "Hands up!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-a52e13b9",
+   "file": "assets/voice/en-a52e13b9.mp3",
+   "lang": "en",
+   "text": "hands up",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-a0d660c1",
+   "file": "assets/voice/ko-a0d660c1.mp3",
+   "lang": "ko",
+   "text": "손 들어",
+   "group": "뜻",
+   "style": "teacher"
+  },
+  {
+   "id": "en-4979a37a",
+   "file": "assets/voice/en-4979a37a.mp3",
+   "lang": "en",
+   "text": "Touch your nose!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-cbb17bb9",
+   "file": "assets/voice/en-cbb17bb9.mp3",
+   "lang": "en",
+   "text": "nose",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-9342c037",
+   "file": "assets/voice/ko-9342c037.mp3",
+   "lang": "ko",
+   "text": "코",
+   "group": "뜻",
+   "style": "teacher"
+  },
+  {
+   "id": "en-c86fedf4",
+   "file": "assets/voice/en-c86fedf4.mp3",
+   "lang": "en",
+   "text": "Touch your ears!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-a1a618cb",
+   "file": "assets/voice/en-a1a618cb.mp3",
+   "lang": "en",
+   "text": "ears",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-1eafa29b",
+   "file": "assets/voice/ko-1eafa29b.mp3",
+   "lang": "ko",
+   "text": "귀",
+   "group": "뜻",
+   "style": "teacher"
+  },
+  {
+   "id": "en-ca747225",
+   "file": "assets/voice/en-ca747225.mp3",
+   "lang": "en",
+   "text": "Touch your eyes!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-c84f12b0",
+   "file": "assets/voice/en-c84f12b0.mp3",
+   "lang": "en",
+   "text": "eyes",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-567d9ac3",
+   "file": "assets/voice/ko-567d9ac3.mp3",
+   "lang": "ko",
+   "text": "눈",
+   "group": "뜻",
+   "style": "teacher"
+  },
+  {
+   "id": "en-e770053a",
+   "file": "assets/voice/en-e770053a.mp3",
+   "lang": "en",
+   "text": "Touch your mouth!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-65adeced",
+   "file": "assets/voice/en-65adeced.mp3",
+   "lang": "en",
+   "text": "mouth",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-e236a494",
+   "file": "assets/voice/ko-e236a494.mp3",
+   "lang": "ko",
+   "text": "입",
+   "group": "뜻",
+   "style": "teacher"
+  },
+  {
+   "id": "en-cb060510",
+   "file": "assets/voice/en-cb060510.mp3",
+   "lang": "en",
+   "text": "Clap your hands!",
+   "group": "명령",
+   "style": "coach"
+  },
+  {
+   "id": "en-c1240ddc",
+   "file": "assets/voice/en-c1240ddc.mp3",
+   "lang": "en",
+   "text": "clap",
+   "group": "단어",
+   "style": "teacher"
+  },
+  {
+   "id": "ko-d0a90c06",
+   "file": "assets/voice/ko-d0a90c06.mp3",
+   "lang": "ko",
+   "text": "손뼉",
+   "group": "뜻",
+   "style": "teacher"
+  }
+ ]
+}

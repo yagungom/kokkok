@@ -1,6 +1,9 @@
-// 영어·한국어 읽어 주기 — 브라우저(폰)에 들어 있는 음성(Web Speech API)을 씀
-//  인터넷으로 음성 파일을 받지 않아요. 음성이 없는 기기에서는 글자와 효과음으로만 진행
+// 영어·한국어 읽어 주기 — 미리 녹음한 AI 목소리(assets/voice/, js/voice.js)가 있으면 그걸 틀고,
+//  없는 문장은 브라우저(폰)에 들어 있는 음성(Web Speech API)으로 읽어요
+//  음성이 없는 기기에서는 글자와 효과음으로만 진행
 //  say() 는 다 읽거나(또는 너무 오래 걸리면) 끝나는 Promise
+import { voice } from './voice.js';
+voice.load();
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 let voices = [];
@@ -18,17 +21,29 @@ function pick(lang) {
 
 export const speech = {
   on: true,
-  get available() { return !!synth && typeof window.SpeechSynthesisUtterance === 'function'; },
-  get hasEnglish() { return !!pick('en-US'); },
+  get available() { return voice.count > 0 || this.ttsAvailable; },
+  get ttsAvailable() { return !!synth && typeof window.SpeechSynthesisUtterance === 'function'; },
+  get hasEnglish() { return voice.count > 0 || !!pick('en-US'); },
+  get recorded() { return voice.count; },
+  get credit() { return voice.credit; },
 
   // 사용자 터치 직후 한 번 불러 두면 (특히 iOS) 이후 읽기가 막히지 않음
-  unlock() { if (!this.available) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch { /* noop */ } },
+  unlock() { if (!this.ttsAvailable) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch { /* noop */ } },
 
-  stop() { try { synth?.cancel(); } catch { /* noop */ } },
+  stop() { voice.stop(); try { synth?.cancel(); } catch { /* noop */ } },
 
-  say(text, { lang = 'en-US', rate = 0.9, pitch = 1.1, maxMs = 4000 } = {}) {
+  async say(text, { lang = 'en-US', rate = 0.9, pitch = 1.1, maxMs = 4000 } = {}) {
+    if (!this.on || !text) return false;
+    // 녹음은 알맞은 빠르기로 만들어 두었으니 영어 일반(0.9) = 그대로, 어린이 = 조금 천천히
+    const rec = await voice.play(lang, text, { rate: lang.startsWith('en') ? rate / 0.9 : rate, maxMs: maxMs + 4000 });
+    if (rec === true) return true;
+    if (rec === 'stopped') return false;
+    return this._tts(text, { lang, rate, pitch, maxMs });
+  },
+
+  _tts(text, { lang, rate, pitch, maxMs }) {
     return new Promise((resolve) => {
-      if (!this.on || !this.available || !text) { resolve(false); return; }
+      if (!this.ttsAvailable) { resolve(false); return; }
       let done = false;
       const finish = (ok) => { if (!done) { done = true; clearTimeout(timer); resolve(ok); } };
       const timer = setTimeout(() => finish(false), maxMs);
