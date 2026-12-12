@@ -1,1 +1,39 @@
-{"provider":"elevenlabs","model":"eleven_multilingual_v2","made":"2026-12-10","files":["en-ff426da5","en-84d2c3ac","ko-cbbb8b8d","en-0da2f9dc","en-227d09df","ko-2231742d","en-3c90dd7b","en-9742fa12","ko-6e93ca8b","en-f10db0c3","en-63f95306","ko-aa42e41b","en-5955a6e8","en-a52e13b9","ko-a0d660c1","en-4979a37a","en-cbb17bb9","ko-9342c037","en-c86fedf4","en-a1a618cb","ko-1eafa29b","en-ca747225","en-c84f12b0","ko-567d9ac3","en-e770053a","en-65adeced","ko-e236a494","en-cb060510","en-c1240ddc","ko-d0a90c06"]}
+{
+ "provider": "melotts+elevenlabs",
+ "sets": {
+  "woman": [
+   "ko-1eafa29b",
+   "ko-2231742d",
+   "ko-567d9ac3",
+   "ko-6e93ca8b",
+   "ko-9342c037",
+   "ko-a0d660c1",
+   "ko-aa42e41b",
+   "ko-cbbb8b8d",
+   "ko-d0a90c06",
+   "ko-e236a494"
+  ]
+ },
+ "files": [
+  "en-0da2f9dc",
+  "en-227d09df",
+  "en-3c90dd7b",
+  "en-4979a37a",
+  "en-5955a6e8",
+  "en-63f95306",
+  "en-65adeced",
+  "en-84d2c3ac",
+  "en-9742fa12",
+  "en-a1a618cb",
+  "en-a52e13b9",
+  "en-c1240ddc",
+  "en-c84f12b0",
+  "en-c86fedf4",
+  "en-ca747225",
+  "en-cb060510",
+  "en-cbb17bb9",
+  "en-e770053a",
+  "en-f10db0c3",
+  "en-ff426da5"
+ ]
+}
