@@ -22,7 +22,7 @@
   },
   {
    "id": "ko-cbbb8b8d",
-   "file": "assets/voice/ko-cbbb8b8d.mp3",
+   "file": "assets/voice/woman/ko-cbbb8b8d.mp3",
    "lang": "ko",
    "text": "머리",
    "group": "뜻",
@@ -46,7 +46,7 @@
   },
   {
    "id": "ko-2231742d",
-   "file": "assets/voice/ko-2231742d.mp3",
+   "file": "assets/voice/woman/ko-2231742d.mp3",
    "lang": "ko",
    "text": "어깨",
    "group": "뜻",
@@ -70,7 +70,7 @@
   },
   {
    "id": "ko-6e93ca8b",
-   "file": "assets/voice/ko-6e93ca8b.mp3",
+   "file": "assets/voice/woman/ko-6e93ca8b.mp3",
    "lang": "ko",
    "text": "배",
    "group": "뜻",
@@ -94,7 +94,7 @@
   },
   {
    "id": "ko-aa42e41b",
-   "file": "assets/voice/ko-aa42e41b.mp3",
+   "file": "assets/voice/woman/ko-aa42e41b.mp3",
    "lang": "ko",
    "text": "무릎",
    "group": "뜻",
@@ -118,7 +118,7 @@
   },
   {
    "id": "ko-a0d660c1",
-   "file": "assets/voice/ko-a0d660c1.mp3",
+   "file": "assets/voice/woman/ko-a0d660c1.mp3",
    "lang": "ko",
    "text": "손 들어",
    "group": "뜻",
@@ -142,7 +142,7 @@
   },
   {
    "id": "ko-9342c037",
-   "file": "assets/voice/ko-9342c037.mp3",
+   "file": "assets/voice/woman/ko-9342c037.mp3",
    "lang": "ko",
    "text": "코",
    "group": "뜻",
@@ -166,7 +166,7 @@
   },
   {
    "id": "ko-1eafa29b",
-   "file": "assets/voice/ko-1eafa29b.mp3",
+   "file": "assets/voice/woman/ko-1eafa29b.mp3",
    "lang": "ko",
    "text": "귀",
    "group": "뜻",
@@ -190,7 +190,7 @@
   },
   {
    "id": "ko-567d9ac3",
-   "file": "assets/voice/ko-567d9ac3.mp3",
+   "file": "assets/voice/woman/ko-567d9ac3.mp3",
    "lang": "ko",
    "text": "눈",
    "group": "뜻",
@@ -214,7 +214,7 @@
   },
   {
    "id": "ko-e236a494",
-   "file": "assets/voice/ko-e236a494.mp3",
+   "file": "assets/voice/woman/ko-e236a494.mp3",
    "lang": "ko",
    "text": "입",
    "group": "뜻",
@@ -238,7 +238,7 @@
   },
   {
    "id": "ko-d0a90c06",
-   "file": "assets/voice/ko-d0a90c06.mp3",
+   "file": "assets/voice/woman/ko-d0a90c06.mp3",
    "lang": "ko",
    "text": "손뼉",
    "group": "뜻",

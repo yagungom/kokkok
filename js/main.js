@@ -1,4 +1,5 @@
 // 콕콕! 영어 몸짚기 — 화면 흐름 담당
+import { voice, VOICE_SETS } from './voice.js';
 import { $, $$, store, el, formatNum } from './util.js';
 import { validateName } from './nickname.js';
 import { addLocal, localBoard, normalizeOnline, clearLocal } from './ranking.js';
@@ -21,7 +22,7 @@ const fakeCam = params.has('fakecam') ? clamp(Number(params.get('fakecam')) || 2
 // ── 설정 (이 기기에만 저장) ──
 const DEFAULTS = {
   play: 'camera', touch: 'solo', mode: 'normal', team: '',
-  facing: 'environment', cameraId: '', mirror: true, sfx: true, voice: true, quality: 'high', debug: false, lag: 'normal',
+  facing: 'environment', cameraId: '', mirror: true, sfx: true, voice: true, voiceKind: 'woman', quality: 'high', debug: false, lag: 'normal',
 };
 const settings = { ...DEFAULTS, ...store.get('kk.settings.v1', {}) };
 if (!MODES[settings.mode]) settings.mode = 'normal';
@@ -32,6 +33,7 @@ if (settings.touch !== 'duo') settings.touch = 'solo';
 if (params.has('touch') || params.has('mouse')) settings.play = 'touch';
 const saveSettings = () => store.set('kk.settings.v1', settings);
 const applySettings = () => {
+  voice.choose(settings.voiceKind);
   sound.sfxOn = settings.sfx;
   speech.on = settings.voice;
   engine.debug = settings.debug || params.has('debug');
@@ -327,6 +329,23 @@ $('#btn-clear-local').addEventListener('click', (e) => {
 });
 $('#set-mirror').addEventListener('change', (e) => { settings.mirror = e.target.checked; saveSettings(); applySettings(); });
 $('#set-sfx').addEventListener('change', (e) => { settings.sfx = e.target.checked; saveSettings(); applySettings(); });
+// 목소리 고르기 (여자·남자·여자아이·남자아이) — 녹음된 종류가 둘 이상일 때만 보여 줌
+const kindSel = $('#set-voicekind');
+function fillVoiceKinds() {
+  voice.load().then(() => {
+    const list = voice.available;
+    $('#voicekind-row').hidden = list.length < 2;
+    kindSel.replaceChildren(...list.map((v) => { const o = document.createElement('option'); o.value = v.key; o.textContent = v.label; return o; }));
+    if (list.length) kindSel.value = list.some((v) => v.key === settings.voiceKind) ? settings.voiceKind : list[0].key;
+    $('#set-voice-note').textContent = speech.recorded ? speech.credit : $('#set-voice-note').textContent;
+  });
+}
+$('#btn-settings').addEventListener('click', fillVoiceKinds);
+kindSel.addEventListener('change', (e) => {
+  settings.voiceKind = VOICE_SETS.some((v) => v.key === e.target.value) ? e.target.value : 'woman';
+  saveSettings(); applySettings(); fillVoiceKinds();
+  speech.unlock(); if (settings.voice) speech.say('Touch your head!', { rate: 0.9 });
+});
 $('#set-voice').addEventListener('change', (e) => { settings.voice = e.target.checked; saveSettings(); applySettings(); if (settings.voice) { speech.unlock(); speech.say('Touch your head!', { rate: 0.9 }); } });
 $('#set-debug').addEventListener('change', (e) => { settings.debug = e.target.checked; saveSettings(); applySettings(); });
 lagSel.addEventListener('change', (e) => { settings.lag = e.target.value; saveSettings(); applySettings(); });
