@@ -13,7 +13,7 @@ import { ART, loadArt, drawParrotArt } from './art.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const INK = '#2b2140';
-const FONT = 'system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
+const FONT = 'Pretendard, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
 const font = (px, w = 900) => `${w} ${px}px ${FONT}`;
 const INTRO_FIRST = 1.4, INTRO_EACH = 2.3, CLEAR_SEC = 3.4;
 // 그림 카드에서 부위마다 얼마나 확대할지 (그림 키, 카드 안에서 보이는 중심 y(u 단위))
@@ -206,7 +206,7 @@ export class Engine {
     if (p.res) return;
     p.res = 'fooled'; p.fooled++; p.popT = 1;
     this.sound.fooled();
-    this.fx.push({ kind: 'text', x, y: y - 40, text: '앗, 속았다! 😜', color: '#e8505a', size: 34, age: 0, life: 1.3 });
+    this.fx.push({ kind: 'text', x, y: y - 40, text: '앗, 속았다!', color: '#e8505a', size: 34, age: 0, life: 1.3 });
   }
   _endCommand() {
     const cmd = this.cmd;
@@ -447,24 +447,23 @@ export class Engine {
     // 말풍선
     const b = L.bubble;
     let line1 = '', line2 = '', col = INK;
-    if (st === 'demo' || st === 'idle') { line1 = 'Touch your head!'; line2 = '영어로 듣고 몸을 콕!'; }
+    if (st === 'idle') { line1 = 'Touch your head!'; line2 = '영어로 듣고 몸을 콕!'; }
     else if (st === 'lobby') { line1 = 'Hello!'; line2 = this.camera ? '나란히 서서 풍선을 톡!' : '준비되면 시작!'; }
     else if (st === 'countdown') { line1 = 'Ready?'; line2 = '잘 듣고 그림을 봐요'; }
     else if (st === 'intro') { line1 = `${this.stageIdx + 1}단계`; line2 = STAGES[this.stageIdx].title; }
     else if (st === 'clear') { line1 = 'Great job!'; line2 = '참 잘했어요!'; }
     else if (st === 'over') { line1 = 'Bye bye!'; line2 = '또 놀아요!'; }
-    else if (playing && this.phase === 'say') { line1 = '🔊 잘 들어요!'; line2 = this.mode.fake && this.stageIdx > 0 ? '그림과 같을 때만 콕!' : '들리는 곳을 콕!'; }
+    else if (playing && this.phase === 'say') { line1 = '잘 들어요!'; line2 = this.mode.fake && this.stageIdx > 0 ? '그림과 같을 때만 콕!' : '들리는 곳을 콕!'; }
     else if (playing && this.phase === 'reveal') {
       const s = PARTS[this.cmd.say];
-      if (this.cmd.fake) { line1 = '🙊 가짜였어요!'; line2 = `소리는 ${s.en} (${s.ko})`; col = '#e8505a'; }
+      if (this.cmd.fake) { line1 = '가짜였어요!'; line2 = `소리는 ${s.en} (${s.ko})`; col = '#e8505a'; }
       else { line1 = s.en; line2 = s.ko; col = '#1f9d7a'; }
     } else if (playing) { line1 = '…'; line2 = ''; }
     if (b.w > 120) {
       c.save();
-      c.fillStyle = '#fffaf2'; c.strokeStyle = INK; c.lineWidth = 4;
-      c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 26); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(24,60,84,0.28)'; c.beginPath(); c.roundRect(b.x, b.y + 5, b.w, b.h, 26); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 26); c.fill();
       c.beginPath(); c.moveTo(b.x + 2, b.y + 54); c.lineTo(b.x - 18, b.y + 70); c.lineTo(b.x + 2, b.y + 78); c.closePath(); c.fill();
-      c.beginPath(); c.moveTo(b.x, b.y + 54); c.lineTo(b.x - 18, b.y + 70); c.lineTo(b.x, b.y + 78); c.stroke();
       c.textAlign = 'center'; c.textBaseline = 'middle';
       const big = playing && this.phase === 'reveal' && !this.cmd.fake;
       let fs = big ? 56 : 36;
@@ -478,14 +477,13 @@ export class Engine {
     const cd = L.card;
     let pic = null;
     if (playing && this.phase !== 'gap') pic = this.phase === 'reveal' && !this.cmd.fake ? this.cmd.say : this.cmd.pic;
-    else if (st === 'demo') pic = this.demoPart;
     else if (st === 'intro' && this.words.length) pic = this.words[clamp(Math.floor((this.introT - INTRO_FIRST) / INTRO_EACH), 0, this.words.length - 1)];
     this._picCard(cd, pic);
     // 시간 막대
     if (playing && this.phase === 'say') {
       const k = clamp(1 - this.phaseT / this.window, 0, 1);
-      c.save(); c.fillStyle = 'rgba(255,255,255,0.9)'; c.strokeStyle = INK; c.lineWidth = 3;
-      c.beginPath(); c.roundRect(cd.x, cd.y + cd.h + 8, cd.w, 16, 8); c.fill(); c.stroke();
+      c.save(); c.fillStyle = '#fff';
+      c.beginPath(); c.roundRect(cd.x, cd.y + cd.h + 8, cd.w, 16, 8); c.fill();
       c.fillStyle = k > 0.35 ? '#3ecfb2' : '#ffb000';
       c.beginPath(); c.roundRect(cd.x + 3, cd.y + cd.h + 11, Math.max(10, (cd.w - 6) * k), 10, 5); c.fill(); c.restore();
     }
@@ -493,8 +491,8 @@ export class Engine {
     if (['intro', 'play', 'clear', 'countdown'].includes(st) && this.players.length) {
       const team = Math.round(this.players.reduce((s, p) => s + p.score, 0) / this.players.length);
       const stage = `${this.stageIdx + 1}/${STAGES.length}단계 · ${clamp(this.cmdIdx + 1, 0, RULES.PER_STAGE)}/${RULES.PER_STAGE}`;
-      if (L.narrow) { this._pillRight(this.W / 2 - 8, L.hudY, stage, '#fffaf2', INK, 22); this._pillLeft(this.W / 2 + 8, L.hudY, `⭐ 팀 ${team.toLocaleString('ko-KR')}점`, '#ffd93d', INK, 22); }
-      else { this._pillRight(this.W - 16, L.hudY, stage, '#fffaf2', INK, 24); this._pillRight(this.W - 16, L.hudY + 46, `⭐ 팀 ${team.toLocaleString('ko-KR')}점`, '#ffd93d', INK, 24); }
+      if (L.narrow) { this._pillRight(this.W / 2 - 8, L.hudY, stage, '#fff', INK, 22); this._pillLeft(this.W / 2 + 8, L.hudY, `팀 ${team.toLocaleString('ko-KR')}점`, '#ffd93d', INK, 22); }
+      else { this._pillRight(this.W - 16, L.hudY, stage, '#fff', INK, 24); this._pillRight(this.W - 16, L.hudY + 46, `팀 ${team.toLocaleString('ko-KR')}점`, '#ffd93d', INK, 24); }
     }
   }
 
@@ -511,9 +509,8 @@ export class Engine {
   _picCard(cd, part) {
     const c = this.c;
     c.save();
-    c.fillStyle = INK; c.beginPath(); c.roundRect(cd.x, cd.y + 5, cd.w, cd.h, 22); c.fill();
-    c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4;
-    c.beginPath(); c.roundRect(cd.x, cd.y, cd.w, cd.h, 22); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(24,60,84,0.28)'; c.beginPath(); c.roundRect(cd.x, cd.y + 5, cd.w, cd.h, 22); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect(cd.x, cd.y, cd.w, cd.h, 22); c.fill();
     c.beginPath(); c.roundRect(cd.x + 4, cd.y + 4, cd.w - 8, cd.h - 8, 18); c.clip();
     c.fillStyle = '#eaf7ff'; c.fillRect(cd.x, cd.y, cd.w, cd.h);
     const [zk, cyU] = ZOOM[part] || [0.9, 4.8];
@@ -521,7 +518,7 @@ export class Engine {
     const pose = part === 'handsup' ? 'handsup' : part === 'clap' ? 'clap' : 'stand';
     drawKid(c, cd.x + cd.w / 2, cd.y + cd.h / 2 - cyU * u, h, { glow: part, t: this.t, pose, shirt: '#ff9a3c' });
     c.restore();
-    if (!part) this._pill(cd.x + cd.w / 2, cd.y + cd.h - 22, '그림', '#fffaf2', INK, 18);
+    if (!part) this._pill(cd.x + cd.w / 2, cd.y + cd.h - 22, '그림', '#fff', INK, 18);
   }
 
   // 📺 사람 몸 위에 짚을 자리 표시 (그림이 가리키는 곳)
@@ -573,17 +570,21 @@ export class Engine {
     });
   }
 
+  // 첫 화면: 앵무새가 말하는 곳을 그림 친구가 반짝여서 보여 줌 (넓으면 제목 양옆, 좁으면 제목 위)
   _drawDemo() {
-    const H = this.H, W = this.W, h = Math.min(H * 0.62, 460);
-    this.talk = (this.demoT % 1.6) < 0.7 ? 1 : 0;
-    this._parrot(W * 0.13, H - 130, 150, this.demoPart === 'clap' ? 'happy' : 'normal');
-    drawKid(this.c, W * 0.82, H - h - 30, h, { glow: this.demoPart, t: this.t, pose: this.demoPart === 'handsup' ? 'handsup' : this.demoPart === 'clap' ? 'clap' : 'stand', shirt: '#3ecfb2' });
+    const c = this.c, W = this.W, H = this.H, wide = W > H, part = this.demoPart;
+    const s = wide ? Math.min(W * 0.2, H * 0.36) : Math.min(W * 0.34, H * 0.18);
+    const px = W * (wide ? 0.135 : 0.27), py = H * (wide ? 0.64 : 0.25);
+    this.talk = this.demoT < 1 ? 1 : 0;
+    this._parrot(px, py, s, part === 'clap' || part === 'handsup' ? 'happy' : 'normal');
+    const pop = clamp(this.demoT / 0.2, 0, 1), word = `${PARTS[part].en}!`;
+    this._pill(px, py - s * (0.72 + 0.04 * pop), word, '#fff', '#1f7fe0', Math.round(s * 0.2 * (0.85 + 0.15 * pop)));
+    const h = wide ? Math.min(H * 0.66, W * 0.4) : H * 0.25;
+    drawKid(c, W * (wide ? 0.865 : 0.73), wide ? H * 0.95 - h : H * 0.095, h, { glow: part, t: this.t, pose: part === 'handsup' ? 'handsup' : part === 'clap' ? 'clap' : 'stand', shirt: '#ff9a3c' });
   }
 
   _tagLabel(p) {
-    let s = `${p.name} ⭐${p.score}`;
-    if (this.state === 'play' && p.res) s += ` ${({ hit: '✔', resisted: '🙊', fooled: '😜', miss: '' })[p.res]}`;
-    return s;
+    return `${p.name} ${p.score}점`;
   }
   _drawCamTags() {
     if (this.state === 'lobby' || this.state === 'over') {
@@ -610,10 +611,10 @@ export class Engine {
   _pill(x, y, text, bg, fg, size = 24) {
     const c = this.c;
     c.save(); c.font = font(size); c.textAlign = 'center'; c.textBaseline = 'middle';
-    const w = c.measureText(text).width + size * 1.1, h = size * 1.5;
-    c.fillStyle = bg; c.strokeStyle = INK; c.lineWidth = 3.5;
-    c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fill(); c.stroke();
-    c.fillStyle = fg; c.fillText(text, x, y + size * 0.04);
+    const w = c.measureText(text).width + size * 1.1, h = size * 1.6;
+    c.fillStyle = 'rgba(24,60,84,0.28)'; c.beginPath(); c.roundRect(x - w / 2, y - h / 2 + 4, w, h, h / 2); c.fill();
+    c.fillStyle = bg; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fill();
+    c.fillStyle = fg; c.fillText(text, x, y + 1);
     c.restore();
   }
   _pillLeft(x, y, text, bg, fg, size) { const c = this.c; c.save(); c.font = font(size); const w = c.measureText(text).width + size * 1.1; c.restore(); this._pill(x + w / 2, y, text, bg, fg, size); }
@@ -664,20 +665,20 @@ export class Engine {
     if (this.state === 'lobby') this._lobbyText();
     if (this.hold) {
       c.save(); c.fillStyle = 'rgba(20,12,50,0.55)'; c.fillRect(0, 0, W, H);
-      this._pill(W / 2, H / 2, '🙋 화면 안에 서 주세요', '#fffaf2', INK, 40); c.restore();
+      this._pill(W / 2, H / 2, '화면 안에 서 주세요', '#fff', INK, 40); c.restore();
     }
     if (this.camera && this.input?.close?.on && ['lobby', 'play', 'intro', 'countdown'].includes(this.state)) {
       const cl = this.input.close, v = this.view;
-      this._pill(clamp(v.ox + cl.x / this.W * v.w, 200, W - 200), clamp(v.oy + cl.y / this.H * v.h, 260, H - 160), '🙅 한 걸음 뒤로!', '#ffd93d', INK, 30);
+      this._pill(clamp(v.ox + cl.x / this.W * v.w, 200, W - 200), clamp(v.oy + cl.y / this.H * v.h, 260, H - 160), '한 걸음 뒤로!', '#ffd93d', INK, 30);
     }
     if (this.paused) { c.save(); c.fillStyle = 'rgba(20,12,50,0.3)'; c.fillRect(0, 0, W, H); c.restore(); }
   }
 
   _card(x, y, w, h) {
     const c = this.c;
-    c.save(); c.strokeStyle = INK; c.lineWidth = 5;
-    c.beginPath(); c.roundRect(x, y + 6, w, h, 28); c.fillStyle = INK; c.fill();
-    c.beginPath(); c.roundRect(x, y, w, h, 28); c.fillStyle = '#fffaf2'; c.fill(); c.stroke(); c.restore();
+    c.save();
+    c.beginPath(); c.roundRect(x, y + 7, w, h, 28); c.fillStyle = '#bcdcea'; c.fill();
+    c.beginPath(); c.roundRect(x, y, w, h, 28); c.fillStyle = '#fff'; c.fill(); c.restore();
   }
 
   // 단계 소개: 새 단어를 하나씩 (영어 → 한국어 뜻을 읽어 줌)
@@ -690,7 +691,7 @@ export class Engine {
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = font(28); c.fillStyle = '#e8505a'; c.fillText(`${this.stageIdx + 1}단계 · ${st.title}`, W / 2, y + 42);
     if (!this.words.length) {
-      c.font = font(46); c.fillStyle = INK; c.fillText(this.stageIdx === STAGES.length - 1 ? '배운 단어 모두 다! ⚡' : '준비!', W / 2, y + 120);
+      c.font = font(46); c.fillStyle = INK; c.fillText(this.stageIdx === STAGES.length - 1 ? '배운 단어 모두 다!' : '준비!', W / 2, y + 120);
       c.font = font(24, 800); c.fillStyle = '#5a4d72'; c.fillText('더 빨라지니까 잘 들어요', W / 2, y + 180);
     } else {
       const n = this.words.length, cw = (w - 40) / n;
@@ -718,7 +719,7 @@ export class Engine {
     this._card(x, y, w, h);
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = font(50); c.fillStyle = '#e8505a';
-    c.fillText(last ? '🎉 다섯 단계 모두 끝!' : `🎉 ${this.stageIdx + 1}단계 끝!`, W / 2, y + 60);
+    c.fillText(last ? '다섯 단계 모두 끝!' : `${this.stageIdx + 1}단계 끝!`, W / 2, y + 60);
     c.font = font(28, 800); c.fillStyle = INK;
     c.fillText(`이번 단계 팀 점수 ${this.stageScores[this.stageScores.length - 1] || 0}점`, W / 2, y + 120);
     c.font = font(22, 800); c.fillStyle = '#7a6b8f';
@@ -730,7 +731,7 @@ export class Engine {
     const W = this.W;
     if (this.camera) {
       const n = this.lobbyBodies.length;
-      this._pill(W / 2, this.H - 52, n ? `${n}명 보여요 · 풍선을 손으로 톡!` : '나란히 서 주세요 (최대 4명, 무릎까지 보이게)', '#fffaf2', INK, 28);
+      this._pill(W / 2, this.H - 52, n ? `${n}명 보여요 · 풍선을 손으로 톡!` : '나란히 서 주세요 (최대 4명, 무릎까지 보이게)', '#fff', INK, 28);
     }
   }
 
