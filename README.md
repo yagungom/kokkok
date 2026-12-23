@@ -67,6 +67,9 @@
 | `js/vision.js` · `vision-core.js` · `vision-worker.js` | 카메라 + 사람 인식 (와르르 캐치 방식, 무거운 일은 워커에서) |
 | `js/sound.js` · `audio.js` | 효과음 (직접 합성, 음원 파일 없음) |
 | `js/main.js` | 화면 흐름 |
+| `css/kit.css` | 무브잼 공통 화면 틀 (첫 화면·흰 팝업·랭킹·설정). 여러 게임이 같은 파일을 쓰니 고칠 땐 모든 저장소에 똑같이 |
+| `css/style.css` | 이 게임만의 색과 제목 움직임 |
+| `fonts/` | Pretendard 700·800·900 (OFL, 자체 호스팅) |
 | `supabase/schema.sql` | 온라인 랭킹 |
 
 그림: 앵무새 콕콕이(6동작 시트)와 교실 배경은 Codex(GPT)가 그린 그림을 webp로 줄여 써요 (2026-12-10 적용, 프롬프트는 `docs/PROMPTS.md`). 그림 파일이 없으면 코드 그림으로 돌아가요. 몸 짚는 그림 친구는 부위 자리가 정확해야 해서 코드 그림 그대로예요.
