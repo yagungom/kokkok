@@ -24,7 +24,7 @@ export function startLearn(G, opts) {
   const touchHead = (q) => { const k = at(q, 0.2, 0, 0.6, 1, 1.4, 1, 1.8, 0); return { shirt: own, L: [-58 + 34 * k, 74 - 164 * k], R: [58 - 34 * k, 74 - 164 * k], face: k > 0.8 ? 'open' : 'smile' }; };
   const touchTummy = (q) => { const k = at(q, 0.2, 0, 0.6, 1, 1.4, 1, 1.8, 0); return { shirt: own, L: [-58 + 40 * k, 74 - 26 * k], R: [58 - 40 * k, 74 - 26 * k], face: k > 0.8 ? 'open' : 'smile' }; };
   const steps = [
-    { id: 'head', say: touch ? '머리를 콕 눌러요!' : '손으로 머리를 콕 짚어요!', enter: order('head'), kid: touchHead, finger, done: hitAll, help },
+    { id: touch ? 'head-touch' : 'head', say: touch ? '머리를 콕 눌러요!' : '손으로 머리를 콕 짚어요!', enter: order('head'), kid: touchHead, finger, done: hitAll, help },
     { id: 'listen', say: '영어를 듣고 그곳을 짚어요!', enter: order('tummy'), tick: speakAt, kid: touchTummy, finger: touch ? () => (G.coach.t > 5 ? finger() : null) : null, done: hitAll, help },
   ];
   // 어린이 모드에는 가짜 명령이 없음
