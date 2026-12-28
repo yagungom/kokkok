@@ -88,7 +88,7 @@ export class Engine {
   }
 
   // ───────── 흐름 ─────────
-  pause() { if (this.active) { this.paused = true; speech.stop(); } }
+  pause() { if (this.active && !this.lesson) { this.paused = true; speech.stop(); } }
   resume() { this.paused = false; this._last = performance.now(); }
   stop() { this.state = 'idle'; this.paused = false; this.hold = false; this.balloons = []; speech.stop(); this.sayToken++; this.talk = 0; }
 
@@ -105,15 +105,18 @@ export class Engine {
     this.balloons = this.camera ? [this._balloon(this.W / 2, 330, '시작!', 'start', '#ff6b6b')] : [];
   }
 
-  start() {
-    if (this.camera) {
+  // 처음이면 경기 대신 따라 하기부터 (js/learn.js). 다 하면 start(true) 로 진짜 경기 시작
+  start(learned = false) {
+    if (learned) this.players = this.players.map((p) => this._player(p.kind, p.i, p.name));
+    else if (this.camera) {
       const bodies = this.lobbyBodies.length ? this.lobbyBodies : this.tracker.preview(this.input.persons || [], this.view, MAX_PLAYERS);
       if (!bodies.length) { this.emit('need-people'); return false; }
       this.tracker.lock(bodies);
       this.players = bodies.map((b, i) => this._player('cam', i, PLAYER_COLORS[i].name));
     } else this._buildTouchPlayers();
     this.stageIdx = 0; this.stageScores = [];
-    this.balloons = []; this.fx = [];
+    this.balloons = []; this.fx = []; this.cmd = null;
+    if (!learned && this.wantLearn?.()) { this.paused = false; this.hold = false; this.emit('learn'); return true; }
     this.state = 'countdown'; this.cd = RULES.COUNTDOWN_SEC; this._lastCd = -1;
     this.paused = false; this.hold = false; this.absentMs = 0; this.backMs = 0;
     this.emit('countdown');
@@ -250,10 +253,11 @@ export class Engine {
       if (this.demoT > 1.6) { this.demoT = 0; const ks = Object.keys(PARTS); this.demoPart = ks[(ks.indexOf(this.demoPart) + 1) % ks.length]; }
       return;
     }
+    if (this.lesson) { this.coach?.update(dt); if (!this.lesson) return; }
     if (!this.active) return;
 
     // 카메라: 아무도 안 보이면 잠깐 멈춤
-    if (this.camera && (this.state === 'play' || this.state === 'intro')) {
+    if (this.camera && !this.lesson && (this.state === 'play' || this.state === 'intro')) {
       const any = this.players.some((p) => this.tracker.visible(p.slot, 700));
       if (!any) { this.absentMs += dt * 1000; this.backMs = 0; if (this.absentMs > RULES.ABSENT_PAUSE_MS) this.hold = true; }
       else { this.absentMs = 0; if (this.hold) { this.backMs += dt * 1000; if (this.backMs > RULES.RETURN_MS) this.hold = false; } }
@@ -287,6 +291,7 @@ export class Engine {
     if (this.phase === 'reveal') { if (this.phaseT >= RULES.REVEAL_SEC) { this.phase = 'gap'; this.phaseT = 0; } return; }
     // phase === 'say'
     const cmd = this.cmd;
+    if (!cmd) return; // 따라 하기가 아직 첫 명령을 안 냄
     if (this.camera) {
       const holdNeed = RULES.HOLD * this.mode.hold;
       for (const p of this.players) {
@@ -302,6 +307,7 @@ export class Engine {
         }
       }
     }
+    if (this.lesson) return; // 다음 명령은 따라 하기가 내 줌
     const allDone = this.players.every((p) => p.res);
     if (allDone && this.endT < 0) this.endT = this.phaseT + (cmd.fake ? 0.3 : RULES.DONE_EARLY);
     if (this.phaseT >= this.window || (this.endT >= 0 && this.phaseT >= this.endT)) this._endCommand();
@@ -443,7 +449,7 @@ export class Engine {
     else if (st === 'clear') mood = 'happy';
     else if (st === 'intro') mood = 'point';
     else if (st === 'lobby' || st === 'over' || st === 'countdown') mood = 'wave';
-    this._parrot(L.parrot.x, L.parrot.y, L.parrot.s, mood);
+    if (!this.lesson) this._parrot(L.parrot.x, L.parrot.y, L.parrot.s, mood);
     // 말풍선
     const b = L.bubble;
     let line1 = '', line2 = '', col = INK;
@@ -459,7 +465,7 @@ export class Engine {
       if (this.cmd.fake) { line1 = '가짜였어요!'; line2 = `소리는 ${s.en} (${s.ko})`; col = '#e8505a'; }
       else { line1 = s.en; line2 = s.ko; col = '#1f9d7a'; }
     } else if (playing) { line1 = '…'; line2 = ''; }
-    if (b.w > 120) {
+    if (b.w > 120 && !this.lesson) {
       c.save();
       c.fillStyle = 'rgba(24,60,84,0.28)'; c.beginPath(); c.roundRect(b.x, b.y + 5, b.w, b.h, 26); c.fill();
       c.fillStyle = '#fff'; c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 26); c.fill();
@@ -480,7 +486,7 @@ export class Engine {
     else if (st === 'intro' && this.words.length) pic = this.words[clamp(Math.floor((this.introT - INTRO_FIRST) / INTRO_EACH), 0, this.words.length - 1)];
     this._picCard(cd, pic);
     // 시간 막대
-    if (playing && this.phase === 'say') {
+    if (playing && this.phase === 'say' && !this.lesson) {
       const k = clamp(1 - this.phaseT / this.window, 0, 1);
       c.save(); c.fillStyle = '#fff';
       c.beginPath(); c.roundRect(cd.x, cd.y + cd.h + 8, cd.w, 16, 8); c.fill();
@@ -488,7 +494,7 @@ export class Engine {
       c.beginPath(); c.roundRect(cd.x + 3, cd.y + cd.h + 11, Math.max(10, (cd.w - 6) * k), 10, 5); c.fill(); c.restore();
     }
     // 점수·단계 (오른쪽 위 / 좁은 화면은 아래 줄)
-    if (['intro', 'play', 'clear', 'countdown'].includes(st) && this.players.length) {
+    if (!this.lesson && ['intro', 'play', 'clear', 'countdown'].includes(st) && this.players.length) {
       const team = Math.round(this.players.reduce((s, p) => s + p.score, 0) / this.players.length);
       const stage = `${this.stageIdx + 1}/${STAGES.length}단계 · ${clamp(this.cmdIdx + 1, 0, RULES.PER_STAGE)}/${RULES.PER_STAGE}`;
       if (L.narrow) { this._pillRight(this.W / 2 - 8, L.hudY, stage, '#fff', INK, 22); this._pillLeft(this.W / 2 + 8, L.hudY, `팀 ${team.toLocaleString('ko-KR')}점`, '#ffd93d', INK, 22); }
@@ -584,7 +590,7 @@ export class Engine {
   }
 
   _tagLabel(p) {
-    return `${p.name} ${p.score}점`;
+    return this.lesson ? p.name : `${p.name} ${p.score}점`;
   }
   _drawCamTags() {
     if (this.state === 'lobby' || this.state === 'over') {
