@@ -9,6 +9,7 @@ import { PARTS, STAGES, planStage, newWords, drawKid, drawParrot, figureHit, bod
 import { Tracker } from './players.js';
 import { speech } from './speech.js';
 import { ART, loadArt, drawParrotArt } from './art.js';
+import { Juice } from './juice.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -38,6 +39,7 @@ export class Engine {
     this.stageIdx = 0; this.cmdIdx = 0; this.plan = []; this.cmd = null;
     this.debug = false; this.t = 0; this.shake = 0; this.talk = 0; this.sayToken = 0;
     this.bgCache = null;
+    this.juice = new Juice({ ink: INK, font }); // 잡기·성공 순간 손맛 (js/juice.js)
     loadArt(() => { this.bgCache = null; });
     this._bindTouch();
     this._last = performance.now();
@@ -201,9 +203,12 @@ export class Engine {
     p.pts = RULES.POINT + Math.round(RULES.BONUS * speed);
     p.res = 'hit'; p.hits++; p.score += p.pts; p.stage += p.pts; p.popT = 1;
     this.sound.hit(this.hitOrder++);
-    this.shake = 4;
-    this._spark({ x, y }, p.color.main, 16); this._spark({ x, y }, '#ffd93d', 8);
-    this.fx.push({ kind: 'text', x, y: y - 40, text: `콕! +${p.pts}`, color: p.color.dark, size: 38, age: 0, life: 1.1 });
+    this.sound.pow(0.55);
+    this.juice.hit(x, y, { c: p.color.main, p: 0.7 });
+    this.juice.word('콕!', x + this.juice.u * 19, y - this.juice.u * 13, { c: p.color.main, size: 10 }); // 얼굴을 가리지 않게 옆으로
+    if (this.touchPlay) this.juice.buzz();
+    this.fx.push({ kind: 'text', x, y: y + this.juice.u * 13, text: `+${p.pts}`, color: p.color.dark, size: 38, age: 0, life: 1.1 });
+    if (!this.lesson) { const L = this.L; this.juice.fly(x, y, L.narrow ? this.W / 2 + 70 : this.W - 80, L.narrow ? L.hudY : L.hudY + 46, { c: '#ffd93d', n: 4 }); } // 팀 점수로
   }
   _fooled(p, x, y) {
     if (p.res) return;
@@ -219,7 +224,7 @@ export class Engine {
       if (cmd.fake) { p.res = 'resisted'; p.pts = RULES.POINT; p.resisted++; p.score += p.pts; p.stage += p.pts; p.popT = 1; }
       else { p.res = 'miss'; anyMiss = true; }
     }
-    if (cmd.fake) { if (this.players.some((p) => p.res === 'resisted')) this.sound.resisted(); }
+    if (cmd.fake) { if (this.players.some((p) => p.res === 'resisted')) { this.sound.resisted(); this.juice.cheer(24); } }
     else if (anyMiss) this.sound.timeUp();
     this.phase = 'reveal'; this.phaseT = 0;
     // 정답 단어를 한 번 더 들려줌 (가짜일 때는 효과음만)
@@ -324,6 +329,7 @@ export class Engine {
     for (let i = 0; i < 90; i++) this.fx.push({ kind: 'conf', x: rnd(0, this.W), y: rnd(-200, -10), vx: rnd(-60, 60), vy: rnd(120, 300), rot: rnd(0, 6), vr: rnd(-6, 6), color: cols[i % cols.length], age: 0, life: 3.2 });
   }
   _updateFx(dt) {
+    this.juice.update(dt);
     for (const f of this.fx) {
       f.age += dt;
       if (f.kind === 'spark') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 700 * dt; }
@@ -348,7 +354,7 @@ export class Engine {
   }
   popBalloon(b) {
     if (b.popped) return;
-    b.popped = 0.001; this.sound.pop(); this._spark(b, b.color, 18);
+    b.popped = 0.001; this.sound.pop(); this.sound.pow(0.5); this.juice.hit(b.x, b.y, { c: b.color, p: 0.7 });
     if (b.action === 'start') { if (!this.start()) b.popped = 0; }
     else this.emit('balloon', b.action);
   }
@@ -392,6 +398,7 @@ export class Engine {
   draw() {
     const c = this.c;
     c.save();
+    this.juice.fit(this.W, this.H); this.juice.push(c);
     if (this.shake > 0) c.translate(rnd(-this.shake, this.shake), rnd(-this.shake, this.shake) * 0.6);
     this._drawBg();
     if (this.camera && this.input?.hasFrame && this.state !== 'demo') {
@@ -403,7 +410,7 @@ export class Engine {
     if (this.state === 'demo') this._drawDemo(); else this._drawTop();
     if (this.camera) this._drawCamTags(); else this._drawTouchTags();
     this._drawBalloons();
-    this._drawFx();
+    this._drawFx(); this.juice.draw(c);
     this._drawOverlay();
     c.restore();
     if (this.debug) this._drawDebug();
